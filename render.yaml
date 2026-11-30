@@ -12,6 +12,11 @@ services:
   - type: web
     name: mazi-idika
     runtime: python
+    # Pin to Python 3.11 — the version the app was developed and tested on.
+    # pydantic-core, asyncpg and other packages have pre-built wheels for 3.11.
+    # Render defaults to the latest Python (currently 3.14) which has no wheels
+    # for Rust-based packages yet, causing build failures.
+    pythonVersion: "3.11.9"
     plan: free
     region: oregon
 
