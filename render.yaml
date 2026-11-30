@@ -1,37 +1,37 @@
 # Mazi Idika — Render deployment configuration
-# Docs: https://render.com/docs/yaml-spec
-#
+# =============================================================================
 # HOW TO USE
-# 1. Push this repo to GitHub / GitLab
-# 2. In Render dashboard → New → Web Service → connect your repo
+# 1. Push this repo to GitHub (tegaconsults-cloud/mazi-idika)
+# 2. Render dashboard → New → Web Service → connect your repo
 # 3. Render auto-detects this file and pre-fills build/start commands
-# 4. Set every env var marked (set in dashboard) in Render → Environment
+# 4. Set every env var marked sync: false manually in Render → Environment
 # 5. Click "Create Web Service"
+# =============================================================================
 
 services:
   - type: web
     name: mazi-idika
     runtime: python
     plan: free
-    region: oregon          # closest AWS region with Render Free; change to frankfurt for EU
+    region: oregon
 
     # ── Build ────────────────────────────────────────────────────────────────
-    # Installs all dependencies listed in requirements.txt.
-    # No separate migration step — run supabase_schema.sql in Supabase SQL Editor
-    # once before first deploy (Supabase manages the database, not Render).
+    # Installs all pinned dependencies from requirements.txt.
+    # Database tables are managed by Supabase (run supabase_schema.sql once
+    # in Supabase SQL Editor — Render does not manage the database).
     buildCommand: pip install -r requirements.txt
 
     # ── Start ────────────────────────────────────────────────────────────────
-    # Single worker — Render Free has a 512 MB RAM limit.
-    # $PORT is injected by Render automatically.
+    # Single worker — Render Free has 512 MB RAM.
+    # $PORT is injected automatically by Render.
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --log-level info
 
     # ── Health check ─────────────────────────────────────────────────────────
     healthCheckPath: /health
 
     # ── Environment variables ─────────────────────────────────────────────────
-    # Values marked with sync: false must be set manually in the Render dashboard.
-    # NEVER put real secrets in this file — it is committed to git.
+    # sync: false  = set this manually in Render dashboard (never hardcode secrets)
+    # generateValue: true = Render generates a cryptographically random value
     envVars:
 
       # App
@@ -39,21 +39,18 @@ services:
         value: production
 
       - key: SECRET_KEY
-        generateValue: true          # Render generates a cryptographically random value
+        generateValue: true
 
-      # Database — set manually in dashboard
-      # Format: postgresql+asyncpg://user:password@host:5432/dbname
-      # Supabase: use the "Transaction" pooler URL (port 5432, not 6543)
-      # Append ?ssl=require for Supabase connections from Render
+      # Database — Supabase Transaction pooler URL (port 5432, NOT 6543)
+      # Format: postgresql+asyncpg://postgres.[ref]:[password]@[host]:5432/postgres?ssl=require
       - key: DATABASE_URL
-        sync: false                  # set in dashboard
+        sync: false
 
-      # CORS — set to your actual frontend URL(s) in production
-      # Format: ["https://mazi.ng","https://www.mazi.ng"]
+      # CORS — Netlify frontend + custom domain
       - key: CORS_ORIGINS
-        value: '["https://mazi.ng"]'
+        value: '["https://mazispruce.netlify.app","https://mazi.ng","https://www.mazi.ng"]'
 
-      # Supabase — set manually in dashboard
+      # Supabase
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_ANON_KEY
@@ -61,7 +58,7 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
 
-      # Twilio — set manually in dashboard
+      # Twilio
       - key: TWILIO_ACCOUNT_SID
         sync: false
       - key: TWILIO_AUTH_TOKEN
@@ -69,15 +66,15 @@ services:
       - key: TWILIO_WHATSAPP_NUMBER
         sync: false
       - key: TWILIO_WEBHOOK_SECRET
-        generateValue: true          # Render generates; copy the value into Twilio console
+        generateValue: true
 
-      # Paystack — set manually in dashboard
+      # Paystack
       - key: PAYSTACK_SECRET_KEY
         sync: false
       - key: PAYSTACK_PUBLIC_KEY
         sync: false
 
-      # Meta WhatsApp Cloud API (preserved) — set manually in dashboard
+      # Meta WhatsApp Cloud API (preserved)
       - key: WHATSAPP_TOKEN
         sync: false
       - key: WHATSAPP_PHONE_NUMBER_ID
@@ -85,12 +82,12 @@ services:
       - key: WHATSAPP_VERIFY_TOKEN
         sync: false
 
-      # AI / LLM — set manually in dashboard (at least one required)
+      # AI / LLM (at least GEMINI_API_KEY required for Pidgin/Yoruba/Hausa/Igbo)
       - key: GEMINI_API_KEY
         sync: false
       - key: OPENAI_API_KEY
         sync: false
 
-      # Voice transcription — optional
+      # Voice transcription (optional — Deepgram has better Nigerian accent support)
       - key: DEEPGRAM_API_KEY
         sync: false

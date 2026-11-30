@@ -1,35 +1,46 @@
-"""Application configuration — reads from environment variables."""
+"""Application configuration — reads from environment variables.
+
+All secrets come from environment variables, never from this file.
+In development: create a .env file from .env.example.
+In production (Render): set variables in the Render dashboard.
+"""
 
 from pydantic_settings import BaseSettings
 from typing import List
 
 
 class Settings(BaseSettings):
-    # ── App ──────────────────────────────────────────────────────────────────
+
+    # ── App ───────────────────────────────────────────────────────────────────
     APP_ENV: str = "development"
     SECRET_KEY: str = "change-me-in-production"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
-    # ── Database ─────────────────────────────────────────────────────────────
+    # ── Database ──────────────────────────────────────────────────────────────
+    # Format: postgresql+asyncpg://user:password@host:5432/dbname?ssl=require
     DATABASE_URL: str = "postgresql+asyncpg://postgres:password@localhost:5432/mazi"
 
-    # ── Supabase ─────────────────────────────────────────────────────────────
+    # ── Supabase ──────────────────────────────────────────────────────────────
     SUPABASE_URL: str = ""
     SUPABASE_ANON_KEY: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
 
-    # ── CORS ─────────────────────────────────────────────────────────────────
+    # ── CORS ──────────────────────────────────────────────────────────────────
+    # In production this is overridden by the CORS_ORIGINS env var in Render.
+    # Default includes the deployed Netlify frontend + local dev origins.
     CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
         "http://localhost:5173",
+        "https://mazispruce.netlify.app",
         "https://mazi.ng",
+        "https://www.mazi.ng",
     ]
 
-    # ── Paystack ─────────────────────────────────────────────────────────────
+    # ── Paystack ──────────────────────────────────────────────────────────────
     PAYSTACK_SECRET_KEY: str = ""
     PAYSTACK_PUBLIC_KEY: str = ""
 
-    # ── Meta WhatsApp Cloud API (preserved, unchanged) ───────────────────────
+    # ── Meta WhatsApp Cloud API (preserved, unchanged) ────────────────────────
     WHATSAPP_TOKEN: str = ""
     WHATSAPP_PHONE_NUMBER_ID: str = ""
     WHATSAPP_VERIFY_TOKEN: str = ""
@@ -38,18 +49,18 @@ class Settings(BaseSettings):
     # From https://console.twilio.com → Account Info
     TWILIO_ACCOUNT_SID: str = ""
     TWILIO_AUTH_TOKEN: str = ""
-    # The Twilio WhatsApp sandbox / approved sender number, e.g. "+14155238886"
+    # Sandbox: +14155238886  |  Production: your approved sender number
     TWILIO_WHATSAPP_NUMBER: str = ""
-    # Shared secret appended to the webhook URL as ?token=<this> for extra protection
-    # Can be any random string you set in Render env vars
+    # Random string appended to webhook URL as ?token=<this>
+    # Set the same value in Render env vars and Twilio console
     TWILIO_WEBHOOK_SECRET: str = ""
 
-    # ── AI / LLM ─────────────────────────────────────────────────────────────
-    OPENAI_API_KEY: str = ""
-    GEMINI_API_KEY: str = ""  # Primary LLM for Nigerian-language understanding
+    # ── AI / LLM ──────────────────────────────────────────────────────────────
+    GEMINI_API_KEY: str = ""   # Primary — Gemini 1.5 Flash (Nigerian language support)
+    OPENAI_API_KEY: str = ""   # Fallback — GPT-4o-mini + Whisper voice transcription
 
-    # ── Voice (speech-to-text) ───────────────────────────────────────────────
-    DEEPGRAM_API_KEY: str = ""  # Used for voice note transcription
+    # ── Voice / Speech-to-text ────────────────────────────────────────────────
+    DEEPGRAM_API_KEY: str = ""  # Better Nigerian accent support than Whisper
 
     class Config:
         env_file = ".env"
