@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI):
     _validate_env()
     logger.info(
         f"Mazi Idika starting — env={settings.APP_ENV} "
-        f"twilio={'OK' if settings.TWILIO_AUTH_TOKEN else 'MISSING'} "
+        f"meta_whatsapp={'OK' if settings.META_ACCESS_TOKEN else 'MISSING'} "
         f"db={'OK' if settings.DATABASE_URL else 'MISSING'}"
     )
     yield
@@ -37,11 +37,12 @@ async def lifespan(app: FastAPI):
 def _validate_env() -> None:
     """Log warnings for every missing required variable. Never crash on import."""
     required = {
-        "DATABASE_URL":          settings.DATABASE_URL,
-        "SECRET_KEY":            settings.SECRET_KEY,
-        "TWILIO_ACCOUNT_SID":    settings.TWILIO_ACCOUNT_SID,
-        "TWILIO_AUTH_TOKEN":     settings.TWILIO_AUTH_TOKEN,
-        "TWILIO_WHATSAPP_NUMBER": settings.TWILIO_WHATSAPP_NUMBER,
+        "DATABASE_URL":              settings.DATABASE_URL,
+        "SECRET_KEY":                settings.SECRET_KEY,
+        "META_ACCESS_TOKEN":         settings.META_ACCESS_TOKEN,
+        "META_PHONE_NUMBER_ID":      settings.META_PHONE_NUMBER_ID,
+        "META_APP_SECRET":           settings.META_APP_SECRET,
+        "META_WEBHOOK_VERIFY_TOKEN": settings.META_WEBHOOK_VERIFY_TOKEN,
     }
     missing = [k for k, v in required.items() if not v or v.startswith("change-me")]
     if missing:
