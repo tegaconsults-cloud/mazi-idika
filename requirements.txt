@@ -9,7 +9,7 @@
 # ── Web framework ─────────────────────────────────────────────────────────────
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
-# FastAPI requires python-multipart to parse form-data (Twilio webhooks)
+# FastAPI requires python-multipart to parse form-data and file uploads
 python-multipart==0.0.20
 
 # ── Database ──────────────────────────────────────────────────────────────────
@@ -27,14 +27,12 @@ pydantic-settings==2.6.1
 
 # ── HTTP client ───────────────────────────────────────────────────────────────
 # supabase 2.10.0 requires httpx>=0.26,<0.28 — 0.27.2 is the highest allowed
+# Used directly for Meta WhatsApp Cloud API calls (no SDK needed)
 httpx==0.27.2
 
 # ── Config / validation ───────────────────────────────────────────────────────
 pydantic==2.10.1
 python-dotenv==1.0.1
-
-# ── Twilio WhatsApp ───────────────────────────────────────────────────────────
-twilio==9.3.5
 
 # ── AI / LLM ──────────────────────────────────────────────────────────────────
 google-generativeai==0.8.3   # Gemini 1.5 Flash — primary LLM
