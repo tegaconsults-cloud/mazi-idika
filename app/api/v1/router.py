@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1.routes import (
+    admin,
     auth,
     businesses,
     products,
@@ -26,3 +27,4 @@ api_router.include_router(reports.router,         prefix="/reports",    tags=["R
 api_router.include_router(webhooks.router,        prefix="/webhooks",   tags=["Webhooks"])
 api_router.include_router(twilio_webhook.router,  prefix="/webhooks",   tags=["Webhooks"])
 # Twilio endpoint is at: POST /api/v1/webhooks/twilio/whatsapp
+api_router.include_router(admin.router,           prefix="/admin",      tags=["Admin"])
