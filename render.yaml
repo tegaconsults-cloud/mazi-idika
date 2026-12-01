@@ -39,6 +39,11 @@ services:
     # generateValue: true = Render generates a cryptographically random value
     envVars:
 
+      # Admin API key — required for all /admin/* routes
+      # Generate: python -c "import secrets; print(secrets.token_hex(32))"
+      - key: ADMIN_API_KEY
+        generateValue: true
+
       # App
       - key: APP_ENV
         value: production

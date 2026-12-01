@@ -60,7 +60,11 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""   # Fallback — GPT-4o-mini + Whisper voice transcription
 
     # ── Voice / Speech-to-text ────────────────────────────────────────────────
-    DEEPGRAM_API_KEY: str = ""  # Better Nigerian accent support than Whisper
+    # ── Admin API ─────────────────────────────────────────────────────────────
+    # Secret key required in X-Admin-Key header on all /admin/* routes.
+    # Generate: python -c "import secrets; print(secrets.token_hex(32))"
+    # Set in Render dashboard — never commit a real value.
+    ADMIN_API_KEY: str = ""
 
     class Config:
         env_file = ".env"
