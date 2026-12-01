@@ -12,42 +12,23 @@ services:
   - type: web
     name: mazi-idika
     runtime: python
-    # Pin to Python 3.11 — the version the app was developed and tested on.
-    # pydantic-core, asyncpg and other packages have pre-built wheels for 3.11.
-    # Render defaults to the latest Python (currently 3.14) which has no wheels
-    # for Rust-based packages yet, causing build failures.
     pythonVersion: "3.11.9"
     plan: free
     region: oregon
 
-    # ── Build ────────────────────────────────────────────────────────────────
-    # Installs all pinned dependencies from requirements.txt.
-    # Database tables are managed by Supabase (run supabase_schema.sql once
-    # in Supabase SQL Editor — Render does not manage the database).
     buildCommand: pip install -r requirements.txt
-
-    # ── Start ────────────────────────────────────────────────────────────────
-    # Single worker — Render Free has 512 MB RAM.
-    # $PORT is injected automatically by Render.
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --log-level info
-
-    # ── Health check ─────────────────────────────────────────────────────────
     healthCheckPath: /health
 
-    # ── Environment variables ─────────────────────────────────────────────────
-    # sync: false  = set this manually in Render dashboard (never hardcode secrets)
-    # generateValue: true = Render generates a cryptographically random value
     envVars:
 
-      # Admin API key — required for all /admin/* routes
-      # Generate: python -c "import secrets; print(secrets.token_hex(32))"
+      # Admin API key
       - key: ADMIN_API_KEY
         generateValue: true
 
       # App
       - key: APP_ENV
         value: production
-
       - key: SECRET_KEY
         generateValue: true
 
@@ -68,28 +49,25 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
 
-      # Twilio
-      - key: TWILIO_ACCOUNT_SID
+      # Meta WhatsApp Cloud API
+      # Get from: developers.facebook.com → your app → WhatsApp → API Setup
+      - key: META_ACCESS_TOKEN
         sync: false
-      - key: TWILIO_AUTH_TOKEN
+      - key: META_PHONE_NUMBER_ID
         sync: false
-      - key: TWILIO_WHATSAPP_NUMBER
+      - key: META_WHATSAPP_BUSINESS_ACCOUNT_ID
         sync: false
-      - key: TWILIO_WEBHOOK_SECRET
+      # App Secret — developers.facebook.com → your app → Settings → Basic → App Secret
+      - key: META_APP_SECRET
+        sync: false
+      # Webhook verify token — any string you set here AND in Meta developer console
+      - key: META_WEBHOOK_VERIFY_TOKEN
         generateValue: true
 
       # Paystack
       - key: PAYSTACK_SECRET_KEY
         sync: false
       - key: PAYSTACK_PUBLIC_KEY
-        sync: false
-
-      # Meta WhatsApp Cloud API (preserved)
-      - key: WHATSAPP_TOKEN
-        sync: false
-      - key: WHATSAPP_PHONE_NUMBER_ID
-        sync: false
-      - key: WHATSAPP_VERIFY_TOKEN
         sync: false
 
       # AI / LLM (at least GEMINI_API_KEY required for Pidgin/Yoruba/Hausa/Igbo)

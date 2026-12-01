@@ -23,11 +23,10 @@ from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.services.twilio_whatsapp import TwilioMessage, send_text_reply
+from app.services.meta_whatsapp import MetaMessage, send_text_reply, download_media
 from app.services.llm import classify_message, format_naira
 from app.services.voice import transcribe_audio
 from app.services.image_ocr import extract_from_image, extract_from_pdf
-from app.services.twilio_whatsapp import download_media
 from app.services.ai_intent import Intent, ParsedIntent
 from app.models.business import Business, Branch
 from app.models.product import Product
@@ -577,7 +576,7 @@ async def _handle_send_reminders(branch: Branch, db: AsyncSession) -> str:
 
 # ── Main agent entry point ────────────────────────────────────────────────────
 
-async def handle_message(msg: TwilioMessage) -> str:
+async def handle_message(msg: MetaMessage) -> str:
     """
     Process an incoming WhatsApp message end-to-end.
     Returns the reply string to send back to the user.
@@ -593,7 +592,7 @@ async def handle_message(msg: TwilioMessage) -> str:
         )
 
 
-async def _process_message(msg: TwilioMessage) -> str:
+async def _process_message(msg: MetaMessage) -> str:
     async with get_db() as db:
         # ── 1. Identify business ──────────────────────────────────────────
         business = await _get_business_by_phone(msg.from_number, db)
@@ -618,9 +617,10 @@ async def _process_message(msg: TwilioMessage) -> str:
         text = msg.body
 
         if msg.msg_type == "audio":
-            audio_bytes = await download_media(msg.media_url)
-            if audio_bytes:
-                transcribed = await transcribe_audio(audio_bytes, msg.media_content_type)
+            media_result = await download_media(msg.media_id)
+            if media_result:
+                audio_bytes, audio_mime = media_result
+                transcribed = await transcribe_audio(audio_bytes, audio_mime)
                 if transcribed:
                     text = transcribed
                     logger.info(f"Voice transcribed: {text!r}")
@@ -633,9 +633,10 @@ async def _process_message(msg: TwilioMessage) -> str:
                 return "⚠️ Couldn't download your voice note. Please try again."
 
         elif msg.msg_type == "image":
-            image_bytes = await download_media(msg.media_url)
-            if image_bytes:
-                extracted = await extract_from_image(image_bytes, msg.media_content_type)
+            media_result = await download_media(msg.media_id)
+            if media_result:
+                image_bytes, image_mime = media_result
+                extracted = await extract_from_image(image_bytes, image_mime)
                 if extracted:
                     # Prepend image caption if any, then extracted text
                     text = (msg.body + "\n" + extracted).strip() if msg.body else extracted
@@ -649,8 +650,9 @@ async def _process_message(msg: TwilioMessage) -> str:
                 return "⚠️ Couldn't download your image. Please try again."
 
         elif msg.msg_type == "document":
-            pdf_bytes = await download_media(msg.media_url)
-            if pdf_bytes:
+            media_result = await download_media(msg.media_id)
+            if media_result:
+                pdf_bytes, _ = media_result
                 extracted = await extract_from_pdf(pdf_bytes)
                 text = extracted or msg.body or ""
                 if not text:

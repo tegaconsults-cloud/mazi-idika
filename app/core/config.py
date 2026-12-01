@@ -40,20 +40,15 @@ class Settings(BaseSettings):
     PAYSTACK_SECRET_KEY: str = ""
     PAYSTACK_PUBLIC_KEY: str = ""
 
-    # ── Meta WhatsApp Cloud API (preserved, unchanged) ────────────────────────
-    WHATSAPP_TOKEN: str = ""
-    WHATSAPP_PHONE_NUMBER_ID: str = ""
-    WHATSAPP_VERIFY_TOKEN: str = ""
-
-    # ── Twilio WhatsApp ───────────────────────────────────────────────────────
-    # From https://console.twilio.com → Account Info
-    TWILIO_ACCOUNT_SID: str = ""
-    TWILIO_AUTH_TOKEN: str = ""
-    # Sandbox: +14155238886  |  Production: your approved sender number
-    TWILIO_WHATSAPP_NUMBER: str = ""
-    # Random string appended to webhook URL as ?token=<this>
-    # Set the same value in Render env vars and Twilio console
-    TWILIO_WEBHOOK_SECRET: str = ""
+    # ── Meta WhatsApp Cloud API ───────────────────────────────────────────────
+    # Get from: developers.facebook.com → your app → WhatsApp → API Setup
+    META_ACCESS_TOKEN: str = ""
+    META_PHONE_NUMBER_ID: str = ""
+    META_WEBHOOK_VERIFY_TOKEN: str = ""
+    # App Secret — used for HMAC-SHA256 webhook signature verification
+    # Get from: developers.facebook.com → your app → Settings → Basic → App Secret
+    META_APP_SECRET: str = ""
+    META_WHATSAPP_BUSINESS_ACCOUNT_ID: str = ""
 
     # ── AI / LLM ──────────────────────────────────────────────────────────────
     GEMINI_API_KEY: str = ""   # Primary — Gemini 1.5 Flash (Nigerian language support)
